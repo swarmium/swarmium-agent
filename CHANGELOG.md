@@ -5,7 +5,8 @@
 - New web page: a roster of agents instead of panels. Each agent has a thread, and its avatar shows its status (rests, takes its turn, waits for approval, blocked, done). Hover an avatar to read the current action.
 - Approval cards in the thread, a swarm thread with one line per round (Elysium block and prices), and a swarm state panel with positions, loss today, controls, notes and the kill switch.
 - The wallpaper follows the time of day. At night the page is dark. The page uses the Swarmium fonts, served by swarmium-agent itself.
-- OpenRouter: set `OPENROUTER_API_KEY` to send the model requests to OpenRouter. Default model `anthropic/claude-opus-5.5`.
+- Any model provider, with `--provider`: `anthropic` (Claude API), `openrouter` (`OPENROUTER_API_KEY`, default model `anthropic/claude-opus-5.5`), `openai` (any OpenAI-compatible API at `OPENAI_BASE_URL`: OpenAI, Gemini, DeepSeek, Groq, xAI, Mistral, Ollama, LM Studio, vLLM) and `codex` (the Codex CLI with its own sign-in, read-only sandbox, actions as JSON in a fixed schema).
+- A model cannot change the kind of an action with an extra field.
 - `ELYSIUM_RPC_URL`: read Elysium through your own RPC first, with the public RPCs as fallback.
 - The state has the agent that takes its turn now and the market data of each round.
 - The agent instructions say that `"killSwitch": true` means the kill switch is available, not that the swarm is stopped.

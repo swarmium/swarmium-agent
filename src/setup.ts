@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { demoAgents, type AgentFn } from "swarmium-runner";
 import type { Spec } from "swarmium-spec";
 
-import { aiAgent, DEFAULT_MODEL, OPENROUTER, type Create, type Provider } from "./agent.js";
+import { aiAgent, defaultModel, providerLabel, type Create, type Provider } from "./agent.js";
 
 export type BuildOptions = {
   spec: Spec;
@@ -32,14 +32,16 @@ export function parseEvery(s: string): number {
 /** Agent name → code, and agent name → a label for the web UI. */
 export async function buildAgents(o: BuildOptions) {
   const demo = demoAgents(o.spec);
-  const model = o.model ?? (o.provider === "openrouter" ? OPENROUTER.model : DEFAULT_MODEL);
+  const provider = o.provider ?? "anthropic";
+  const model = o.demo ? undefined : (o.model ?? defaultModel(provider));
+  const label = o.demo ? "" : providerLabel(provider, model);
   const agents: Record<string, AgentFn> = {};
   const modes: Record<string, string> = {};
   for (const a of o.spec.agents) {
     const file = join(o.dir, "skills", `${a.name}.md`);
     const skill = existsSync(file) ? readFileSync(file, "utf8") : undefined;
-    agents[a.name] = o.demo ? demo[a.name] : aiAgent({ spec: o.spec, name: a.name, role: a.role, model, provider: o.provider, skill, create: o.create, onText: (t) => o.onText?.(a.name, t) });
-    modes[a.name] = o.demo ? "Demo" : `AI · ${model}${o.provider === "openrouter" ? " · OpenRouter" : ""}${skill ? " · skill" : ""}`;
+    agents[a.name] = o.demo ? demo[a.name] : aiAgent({ spec: o.spec, name: a.name, role: a.role, model, provider, skill, create: o.create, onText: (t) => o.onText?.(a.name, t) });
+    modes[a.name] = o.demo ? "Demo" : `AI · ${label}${skill ? " · skill" : ""}`;
   }
   if (o.plugin) {
     const mod = (await import(pathToFileURL(resolve(o.plugin)).href)) as { default?: unknown };

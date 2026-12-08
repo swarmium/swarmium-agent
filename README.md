@@ -2,7 +2,7 @@
 
 Run an AI agent swarm on your own machine and control it from the browser.
 
-One process runs your swarm on a schedule. Each agent asks Claude once per round and acts only through the tools of its role. The [swarmium-spec](../swarmium-spec) controls engine checks each action before it changes the state. You see each step live, you approve orders and you can stop the swarm with one click.
+One process runs your swarm on a schedule. Each agent asks a model once per round (Claude, OpenRouter, any OpenAI-compatible API or Codex) and acts only through the tools of its role. The [swarmium-spec](../swarmium-spec) controls engine checks each action before it changes the state. You see each step live, you approve orders and you can stop the swarm with one click.
 
 The web page puts the agents first, not a dashboard. Each agent has a thread. Its avatar shows what it does now. It comes back to you only when an order needs your approval.
 
@@ -19,7 +19,7 @@ Then open http://127.0.0.1:3310 and click **Start**.
 
 Make a spec with the spec builder at [dapp.swarmium.io](https://dapp.swarmium.io), or copy `examples/spec.json`.
 
-To try swarmium-agent without Claude, use the example agents:
+To try swarmium-agent without a model, use the example agents:
 
 ```sh
 node dist/cli.js examples/spec.json --demo --every 30s
@@ -38,23 +38,32 @@ node dist/cli.js examples/spec.json --demo --every 30s
 
 ## Model access
 
-The AI agents use the Anthropic SDK. Sign in once on the machine that runs swarmium-agent:
+swarmium-agent works with the model you choose. Set it with `--provider`:
+
+| Provider | What it uses | Set up | Default model |
+|---|---|---|---|
+| `anthropic` | The Claude API | `ant auth login`, or set `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
+| `openrouter` | Any model on OpenRouter | Set `OPENROUTER_API_KEY` | `anthropic/claude-opus-5.5` |
+| `openai` | Any API in the OpenAI Chat Completions format: OpenAI, Gemini, DeepSeek, Groq, xAI, Mistral, Ollama, LM Studio, vLLM | Set `OPENAI_BASE_URL` (default `https://api.openai.com/v1`) and `OPENAI_API_KEY` (a local server needs no key) | None: set `--model` |
+| `codex` | The Codex CLI on your machine, with its own sign-in | Install the Codex CLI, then run `codex login` | The model of your Codex settings |
+
+Without `--provider`, swarmium-agent uses `openrouter` when `OPENROUTER_API_KEY` is set, otherwise `anthropic`. `--model` changes the model on each provider.
 
 ```sh
-ant auth login        # or set ANTHROPIC_API_KEY
+swarmium-agent spec.json                                              # Claude API
+OPENROUTER_API_KEY=... swarmium-agent spec.json                       # OpenRouter
+OPENAI_API_KEY=... swarmium-agent spec.json --provider openai --model <model id>
+OPENAI_BASE_URL=http://localhost:11434/v1 swarmium-agent spec.json --provider openai --model <local model>
+swarmium-agent spec.json --provider codex                             # Codex CLI
 ```
 
-The default model is `claude-opus-5-5`. Use `--model` to change it.
+On `anthropic`, `openrouter` and `openai`, each agent gets the tools of its role as model tools. The model must support tool calls. On `codex`, swarmium-agent runs `codex exec` once for each agent turn, in a read-only sandbox in an empty folder, and asks for the actions as JSON in a fixed schema. A Codex turn takes a few seconds longer than an API call.
 
-To use OpenRouter, set `OPENROUTER_API_KEY`. swarmium-agent then sends the same Messages API requests to OpenRouter. The default model is `anthropic/claude-opus-5.5`, and `--model` takes any OpenRouter model id that supports tools, for example `anthropic/claude-haiku-5.5` for a lower cost.
+Keys stay on your machine. swarmium-agent never shows them in the web page, in the journal or in its output. Each round makes one request for each agent, so a swarm of 4 agents every 5 minutes makes about 1,150 requests each day. Set `--every` and the model to fit your budget.
 
-```sh
-OPENROUTER_API_KEY=... swarmium-agent spec.json --every 5m
-```
+On Claude models that support it, swarmium-agent asks for server-side fallback. When the model does not answer a turn, the API can run the turn again on a different model. When there is still no answer, the agent does nothing in that round and the run log shows an error.
 
-The key stays on your machine. swarmium-agent never shows it in the web page, in the journal or in its output. Each round makes one request for each agent, so a swarm of 4 agents every 5 minutes makes about 1,150 requests each day. Set `--every` to fit your budget.
-
-On models that support it, swarmium-agent asks for server-side fallback. When the model does not answer a turn, the API can run the turn again on a different model. When there is still no answer, the agent does nothing in that round and the run log shows an error.
+Each action from each provider goes through the same controls engine. A model that sends an action outside its role, outside the markets or above a limit gets a block, and the run log shows the reason.
 
 ## Elysium RPC
 
@@ -82,7 +91,7 @@ every --every          one round
 | Part | What it does |
 |---|---|
 | Round | swarmium-agent reads live mid prices from Hyperliquid and the latest Elysium block, then each agent acts once, in spec order. |
-| AI agent | One Claude request per round. The agent gets the round, the prices, the shared state and the controls. It acts only with the tools of its role. |
+| AI agent | One model request per round. The agent gets the round, the prices, the shared state and the controls. It acts only with the tools of its role. |
 | Controls engine | `checkAction` from swarmium-spec. It blocks an action outside the controls and sends an order to approval when the spec asks for approval. |
 | Approvals | The order waits as a card in the thread. Approve it or do not approve it. No answer in 10 minutes = not approved. |
 | Kill switch | A Risk agent sends the stop. The controls engine checks the stop like any other action. After a stop, the swarm needs a new journal. |
@@ -95,7 +104,7 @@ Put a Markdown file at `skills/<agent name>.md` next to the spec. swarmium-agent
 
 ## Plugins
 
-Use your own code for some agents and keep Claude for the others. A plugin is a JS module that exports agent name to function:
+Use your own code for some agents and keep a model for the others. A plugin is a JS module that exports agent name to function:
 
 ```js
 // agents.js
@@ -142,7 +151,8 @@ systemctl --user enable --now swarmium-agent
 | `--every TIME` | `5m` | Time between rounds: `30s`, `5m`, `1h`. `0` = only when you click Run round. |
 | `--start` | off | Start the schedule when swarmium-agent starts. |
 | `--journal FILE` | `swarm.jsonl` | JSONL journal. |
-| `--model ID` | `claude-opus-5-5` | Model for the AI agents. With OpenRouter the default is `anthropic/claude-opus-5.5`. |
+| `--provider NAME` | `anthropic` | `anthropic`, `openrouter`, `openai` or `codex`. See [Model access](#model-access). Default `openrouter` when `OPENROUTER_API_KEY` is set. |
+| `--model ID` | per provider | Model for the AI agents. See [Model access](#model-access). Necessary on `openai`. |
 | `--demo` | off | Use the example agents. No credentials needed. |
 | `--plugin FILE` | | JS module with your own agents. |
 | `--port N` | `3310` | |
@@ -152,6 +162,8 @@ systemctl --user enable --now swarmium-agent
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API key, if you do not use `ant auth login`. |
 | `OPENROUTER_API_KEY` | Send the model requests to OpenRouter. |
+| `OPENAI_BASE_URL` | URL of an OpenAI-compatible API, for `--provider openai`. Default `https://api.openai.com/v1`. |
+| `OPENAI_API_KEY` | Key for that API. A local server needs no key. |
 | `ELYSIUM_RPC_URL` | Your own Elysium RPC. It goes first, the public RPCs stay as fallback. |
 
 ## Security

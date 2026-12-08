@@ -1,7 +1,7 @@
 {
   "name": "swarmium-agent",
   "version": "0.2.0",
-  "description": "Run an AI agent swarm on your own machine and control it from the browser: Claude agents per role (Claude API or OpenRouter), a round on a schedule, swarmium-spec controls on each action, approvals, a kill switch and a JSONL journal. Orders run in dry run.",
+  "description": "Run an AI agent swarm on your own machine and control it from the browser: AI agents per role on the model you choose (Claude API, OpenRouter, any OpenAI-compatible API or Codex), a round on a schedule, swarmium-spec controls on each action, approvals, a kill switch and a JSONL journal. Orders run in dry run.",
   "license": "Apache-2.0",
   "author": "Swarmium",
   "type": "module",
@@ -37,6 +37,9 @@
     "multi-agent",
     "claude",
     "openrouter",
+    "openai",
+    "codex",
+    "ollama",
     "elysium",
     "hyperliquid",
     "self-hosted"

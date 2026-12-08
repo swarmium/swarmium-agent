@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1
+
+- `--builtin` uses the built-in agents and needs no credentials. The old flag name still works.
+- The web page labels these agents "Built-in".
+- Uses swarmium-runner v0.2.0 (`builtinAgents`).
+
 ## v0.2.0
 
 - New web page: a roster of agents instead of panels. Each agent has a thread, and its avatar shows its status (rests, takes its turn, waits for approval, blocked, done). Hover an avatar to read the current action.

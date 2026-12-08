@@ -6,7 +6,7 @@ import { readChain, readMids, type Action, type Spec, type State } from "swarmiu
 
 export type BotOptions = {
   spec: Spec;
-  /** Agent name → its code: AI, demo or a plugin. */
+  /** Agent name → its code: AI, built-in or a plugin. */
   agents: Record<string, AgentFn>;
   /** Agent name → a label for the web UI, for example "AI · claude-opus-5-5". */
   modes?: Record<string, string>;

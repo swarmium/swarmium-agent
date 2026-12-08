@@ -19,10 +19,10 @@ Then open http://127.0.0.1:3310 and click **Start**.
 
 Make a spec with the spec builder at [dapp.swarmium.io](https://dapp.swarmium.io), or copy `examples/spec.json`.
 
-To try swarmium-agent without a model, use the example agents:
+To try swarmium-agent without a model, use the built-in agents:
 
 ```sh
-node dist/cli.js examples/spec.json --demo --every 30s
+node dist/cli.js examples/spec.json --builtin --every 30s
 ```
 
 ## The web page
@@ -153,7 +153,7 @@ systemctl --user enable --now swarmium-agent
 | `--journal FILE` | `swarm.jsonl` | JSONL journal. |
 | `--provider NAME` | `anthropic` | `anthropic`, `openrouter`, `openai` or `codex`. See [Model access](#model-access). Default `openrouter` when `OPENROUTER_API_KEY` is set. |
 | `--model ID` | per provider | Model for the AI agents. See [Model access](#model-access). Necessary on `openai`. |
-| `--demo` | off | Use the example agents. No credentials needed. |
+| `--builtin` | off | Use the built-in agents. No credentials needed. |
 | `--plugin FILE` | | JS module with your own agents. |
 | `--port N` | `3310` | |
 | `--host HOST` | `127.0.0.1` | |

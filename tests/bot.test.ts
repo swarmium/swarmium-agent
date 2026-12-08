@@ -1,11 +1,11 @@
-// Offline: market data comes from a fake read, agents are the example agents or a plugin.
+// Offline: market data comes from a fixed read, agents are the built-in agents or a plugin.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { request, type Server } from "node:http";
 
-import { demoAgents } from "swarmium-runner";
+import { builtinAgents } from "swarmium-runner";
 import { exampleSpec, type Spec } from "swarmium-spec";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ import { buildAgents, parseEvery } from "../src/setup.js";
 
 const read = async () => ({ mids: { BTC: 100, ETH: 10 }, block: 7 });
 const dir = () => mkdtempSync(join(tmpdir(), "swarmium-agent-"));
-const make = (journal = join(dir(), "swarm.jsonl"), spec: Spec = exampleSpec) => new Bot({ spec, agents: demoAgents(spec), journal, everyMs: 0, read });
+const make = (journal = join(dir(), "swarm.jsonl"), spec: Spec = exampleSpec) => new Bot({ spec, agents: builtinAgents(spec), journal, everyMs: 0, read });
 const tick = () => new Promise((r) => setTimeout(r, 10));
 // fetch does not let you set Host, so this uses node:http.
 const statusFor = (server: Server, host: string) => new Promise<number>((resolve, reject) => {
@@ -45,7 +45,7 @@ describe("Bot", () => {
   });
 
   it("an order without an answer is not approved", async () => {
-    const bot = new Bot({ spec: exampleSpec, agents: demoAgents(exampleSpec), journal: join(dir(), "j.jsonl"), everyMs: 0, read, approvalTimeoutMs: 20 });
+    const bot = new Bot({ spec: exampleSpec, agents: builtinAgents(exampleSpec), journal: join(dir(), "j.jsonl"), everyMs: 0, read, approvalTimeoutMs: 20 });
     await bot.runRound();
     expect(bot.state.positions).toEqual({});
     expect(bot.log.some((e) => "decision" in e && e.decision.verdict === "approve" && !e.applied)).toBe(true);
@@ -78,7 +78,7 @@ describe("Bot", () => {
   });
 
   it("a failed read is shown and the bot can run again", async () => {
-    const bot = new Bot({ spec: exampleSpec, agents: demoAgents(exampleSpec), journal: join(dir(), "j.jsonl"), everyMs: 0, read: async () => { throw new Error("Hyperliquid is down"); } });
+    const bot = new Bot({ spec: exampleSpec, agents: builtinAgents(exampleSpec), journal: join(dir(), "j.jsonl"), everyMs: 0, read: async () => { throw new Error("Hyperliquid is down"); } });
     await bot.runRound();
     expect(bot.error).toBe("Hyperliquid is down");
     expect(bot.busy).toBe(false);

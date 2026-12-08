@@ -170,8 +170,8 @@ importers:
         specifier: 1.17.0
         version: 1.17.0
       swarmium-runner:
-        specifier: https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz
-        version: https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz
+        specifier: https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz
+        version: https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz
       swarmium-spec:
         specifier: https://dapp.swarmium.io/sdk/swarmium-spec-0.1.0.tgz
         version: https://dapp.swarmium.io/sdk/swarmium-spec-0.1.0.tgz
@@ -972,9 +972,9 @@ packages:
     engines: {node: '>=16 || 14 >=14.17'}
     hasBin: true
 
-  swarmium-runner@https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz:
-    resolution: {integrity: sha512-wRFcU6sMIIX3Ld+GE0dUrQRK73UiDIzJ3v2bNj1L15QhGAvQUO0xaueVGTRCBTLJX3FfOJDcFVmkacoWjnIfxg==, tarball: https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz}
-    version: 0.1.0
+  swarmium-runner@https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz:
+    resolution: {integrity: sha512-S46TcXEA5gtRL+3TeK72xAti9B/6q4WmlORR4u7PJQB+30SHqAo+x4/jfzgkQLV8t+GUKLzZgFHN6QBAqnX9Tw==, tarball: https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz}
+    version: 0.2.0
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1716,7 +1716,7 @@ snapshots:
       tinyglobby: 0.2.17
       ts-interface-checker: 0.1.13
 
-  swarmium-runner@https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz:
+  swarmium-runner@https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz:
     dependencies:
       swarmium-spec: https://dapp.swarmium.io/sdk/swarmium-spec-0.1.0.tgz
 

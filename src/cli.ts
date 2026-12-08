@@ -21,7 +21,7 @@ const HELP = `swarmium-agent ${VERSION}: run an AI agent swarm on this machine a
                    Default openrouter when OPENROUTER_API_KEY is set, otherwise anthropic.
   --model ID       Model for the AI agents. Default ${DEFAULT_MODEL} on anthropic, ${OPENROUTER.model} on openrouter,
                    the Codex setting on codex. Necessary on openai.
-  --demo           Use the example agents instead of a model. No credentials needed.
+  --builtin        Use the built-in agents instead of a model. No credentials needed.
   --plugin FILE    JS module that exports agent name -> function. Those agents replace the built-in ones.
   --port N         Default 3310.
   --host HOST      Default 127.0.0.1. Another host lets other machines control swarmium-agent.
@@ -41,7 +41,7 @@ async function main() {
     allowPositionals: true,
     options: {
       every: { type: "string" }, start: { type: "boolean" }, journal: { type: "string" }, model: { type: "string" }, provider: { type: "string" },
-      demo: { type: "boolean" }, plugin: { type: "string" }, port: { type: "string" }, host: { type: "string" },
+      builtin: { type: "boolean" }, demo: { type: "boolean" }, plugin: { type: "string" }, port: { type: "string" }, host: { type: "string" },
       help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
     },
   });
@@ -65,15 +65,16 @@ async function main() {
   const spec = assertSpec(JSON.parse(text));
   const provider = (v.provider ?? (process.env.OPENROUTER_API_KEY ? "openrouter" : "anthropic")) as Provider;
   if (!PROVIDERS.includes(provider)) throw new Error(`Set --provider to ${PROVIDERS.join(", ")}.`);
-  const model = v.demo ? undefined : (v.model ?? defaultModel(provider));
+  const builtin = Boolean(v.builtin || v.demo); // --demo: old name, kept for v0.2.0 commands
+  const model = builtin ? undefined : (v.model ?? defaultModel(provider));
   const rpc = process.env.ELYSIUM_RPC_URL || undefined; // holds a key: never print it
   let bot: Bot | undefined;
-  const { agents, modes } = await buildAgents({ spec, dir: specDir(positionals[0]), demo: v.demo, model, provider, plugin: v.plugin, onText: (a, t) => bot?.think(a, t) });
+  const { agents, modes } = await buildAgents({ spec, dir: specDir(positionals[0]), builtin, model, provider, plugin: v.plugin, onText: (a, t) => bot?.think(a, t) });
   bot = new Bot({ spec, agents, modes, journal: v.journal ?? "swarm.jsonl", everyMs, rpc });
 
   const server = await serve(bot, { host, port });
   const at = server.address() as { port: number };
-  process.stdout.write(`swarmium-agent ${VERSION}: ${spec.name}, ${spec.agents.length} agents, ${v.demo ? "example agents" : `AI agents on ${providerLabel(provider, model)}`}.\n`);
+  process.stdout.write(`swarmium-agent ${VERSION}: ${spec.name}, ${spec.agents.length} agents, ${builtin ? "built-in agents" : `AI agents on ${providerLabel(provider, model)}`}.\n`);
   process.stdout.write(`Elysium reads: ${rpc ? "your RPC first, public RPCs as fallback" : "public RPCs"}.\n`);
   if (bot.round) process.stdout.write(`Continue from ${v.journal ?? "swarm.jsonl"}: last round ${bot.round}.\n`);
   process.stdout.write(`Open http://${host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host}:${at.port}\n`);

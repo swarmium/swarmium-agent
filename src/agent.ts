@@ -228,7 +228,7 @@ export function aiAgent(o: AiAgentOptions): AgentFn {
   let ask: Ask | undefined;
 
   return async ({ round, spec, state, market }) => {
-    // Made on first use, so demo runs need no credentials.
+    // Made on first use, so built-in runs need no credentials.
     ask ??= provider === "codex" ? codex(o.spec, o.role, model, system) : provider === "openai" ? chat(model!, system, tools) : claude(o, model!, system, tools);
     const turn = await ask(JSON.stringify({ round, you: { name: o.name, role: o.role }, market: { mids: market.mids, elysiumBlock: market.block }, state: { positions: state.positions, lossTodayUsd: state.lossTodayUsd, notes: state.notes }, controls: spec.controls, agents: spec.agents }));
     if (turn.text) o.onText?.(turn.text);

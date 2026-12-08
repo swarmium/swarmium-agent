@@ -2,4 +2,4 @@ export { aiAgent, toolsFor, actionSchema, defaultModel, providerLabel, DEFAULT_M
 export { Bot, type BotOptions, type Thought } from "./bot.js";
 export { serve } from "./server.js";
 export { buildAgents, parseEvery, type BuildOptions } from "./setup.js";
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";

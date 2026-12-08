@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { demoAgents, type AgentFn } from "swarmium-runner";
+import { builtinAgents, type AgentFn } from "swarmium-runner";
 import type { Spec } from "swarmium-spec";
 
 import { aiAgent, defaultModel, providerLabel, type Create, type Provider } from "./agent.js";
@@ -11,7 +11,7 @@ export type BuildOptions = {
   spec: Spec;
   /** Folder of the spec file. skills/<agent name>.md next to it adds instructions to that AI agent. */
   dir: string;
-  demo?: boolean;
+  builtin?: boolean;
   model?: string;
   provider?: Provider;
   /** A JS module that exports agent name → AgentFn. Those agents replace the built-in ones. */
@@ -31,17 +31,17 @@ export function parseEvery(s: string): number {
 
 /** Agent name → code, and agent name → a label for the web UI. */
 export async function buildAgents(o: BuildOptions) {
-  const demo = demoAgents(o.spec);
+  const builtin = builtinAgents(o.spec);
   const provider = o.provider ?? "anthropic";
-  const model = o.demo ? undefined : (o.model ?? defaultModel(provider));
-  const label = o.demo ? "" : providerLabel(provider, model);
+  const model = o.builtin ? undefined : (o.model ?? defaultModel(provider));
+  const label = o.builtin ? "" : providerLabel(provider, model);
   const agents: Record<string, AgentFn> = {};
   const modes: Record<string, string> = {};
   for (const a of o.spec.agents) {
     const file = join(o.dir, "skills", `${a.name}.md`);
     const skill = existsSync(file) ? readFileSync(file, "utf8") : undefined;
-    agents[a.name] = o.demo ? demo[a.name] : aiAgent({ spec: o.spec, name: a.name, role: a.role, model, provider, skill, create: o.create, onText: (t) => o.onText?.(a.name, t) });
-    modes[a.name] = o.demo ? "Demo" : `AI · ${label}${skill ? " · skill" : ""}`;
+    agents[a.name] = o.builtin ? builtin[a.name] : aiAgent({ spec: o.spec, name: a.name, role: a.role, model, provider, skill, create: o.create, onText: (t) => o.onText?.(a.name, t) });
+    modes[a.name] = o.builtin ? "Built-in" : `AI · ${label}${skill ? " · skill" : ""}`;
   }
   if (o.plugin) {
     const mod = (await import(pathToFileURL(resolve(o.plugin)).href)) as { default?: unknown };

@@ -1,6 +1,6 @@
 {
   "name": "swarmium-agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Run an AI agent swarm on your own machine and control it from the browser: AI agents per role on the model you choose (Claude API, OpenRouter, any OpenAI-compatible API or Codex), a round on a schedule, swarmium-spec controls on each action, approvals, a kill switch and a JSONL journal. Orders run in dry run.",
   "license": "Apache-2.0",
   "author": "Swarmium",
@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",
-    "swarmium-runner": "https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz",
+    "swarmium-runner": "https://dapp.swarmium.io/sdk/swarmium-runner-0.2.0.tgz",
     "swarmium-spec": "https://dapp.swarmium.io/sdk/swarmium-spec-0.1.0.tgz"
   }
 }

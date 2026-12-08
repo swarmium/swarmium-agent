@@ -9,6 +9,9 @@ type Tool = Anthropic.Beta.Messages.BetaTool;
 export type Create = (body: Params) => Promise<Message>;
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
+/** OpenRouter takes the Messages API format at this URL. It names models <maker>/<model>. */
+export const OPENROUTER = { baseURL: "https://openrouter.ai/api", model: "anthropic/claude-opus-5.5" };
+export type Provider = "anthropic" | "openrouter";
 // Models that take server-side fallbacks: a declined turn runs again on the model Anthropic picks for that case.
 const FALLBACK = /^claude-(fable-5|opus-5|sonnet-5-5)/;
 
@@ -45,6 +48,8 @@ export type AiAgentOptions = {
   name: string;
   role: string;
   model?: string;
+  /** "openrouter" sends the requests to OpenRouter with OPENROUTER_API_KEY. Default "anthropic". */
+  provider?: Provider;
   /** Extra instructions for this agent, for example from skills/<name>.md. */
   skill?: string;
   /** What the agent says next to its actions, for the web UI. */
@@ -52,24 +57,33 @@ export type AiAgentOptions = {
   create?: Create;
 };
 
+function client(provider: Provider = "anthropic") {
+  if (provider === "anthropic") return new Anthropic();
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error("Set OPENROUTER_API_KEY to use OpenRouter.");
+  // authToken: null, so a Claude credential in the environment never goes to OpenRouter.
+  return new Anthropic({ baseURL: OPENROUTER.baseURL, apiKey, authToken: null });
+}
+
 /**
  * An agent that asks Claude once per round. It sees the round, live market data, the shared state and the controls,
  * and acts only through the tools of its role. Each action then goes through the controls engine in the runner.
  */
 export function aiAgent(o: AiAgentOptions): AgentFn {
-  const model = o.model ?? DEFAULT_MODEL;
+  const model = o.model ?? (o.provider === "openrouter" ? OPENROUTER.model : DEFAULT_MODEL);
   const tools = toolsFor(o.spec, o.role);
   const system = [
     `You are ${o.name}, the ${o.role} agent of the swarm "${o.spec.name}" on Swarmium. Each round you get live market data and the shared state of the swarm.`,
     `Your job: ${ROLE[o.role] ?? "Write notes that help the swarm."}`,
     "Act only with your tools. A controls engine checks each action: allowed markets, max position, daily loss limit, one agent per market per round, approval and the kill switch. Orders run in dry run.",
+    'In the controls, "killSwitch": true means that a Risk agent can stop the swarm. It does not mean that the swarm is stopped. A stopped swarm does not ask you to act.',
     "Act only when the data gives you a reason. When no action is necessary, use no tool. Write one or two short sentences about what you do and why.",
     o.skill?.trim() ? `Instructions from the owner of the swarm:\n${o.skill.trim()}` : "",
   ].filter(Boolean).join("\n\n");
   let create = o.create;
 
   return async ({ round, spec, state, market }) => {
-    create ??= ((client) => (body: Params) => client.beta.messages.create(body))(new Anthropic()); // made on first use, so demo runs need no credentials
+    create ??= ((client) => (body: Params) => client.beta.messages.create(body))(client(o.provider)); // made on first use, so demo runs need no credentials
     const res = await create({
       model,
       max_tokens: 16000,

@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Bot } from "./bot.js";
 
 const page = () => readFileSync(new URL("../public/index.html", import.meta.url));
+const FONTS = ["/fonts/host-grotesk.woff2", "/fonts/newsreader.woff2"];
 
 const json = (res: ServerResponse, code: number, body: unknown) => {
   res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" });
@@ -37,6 +38,10 @@ export function serve(bot: Bot, o: { host: string; port: number }): Promise<Serv
       if (req.method === "GET" && url.pathname === "/") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
         return res.end(page());
+      }
+      if (req.method === "GET" && FONTS.includes(url.pathname)) {
+        res.writeHead(200, { "content-type": "font/woff2", "cache-control": "public, max-age=604800" });
+        return res.end(readFileSync(new URL(`../public${url.pathname}`, import.meta.url)));
       }
       if (req.method === "GET" && url.pathname === "/api/state") return json(res, 200, bot.snapshot());
       if (req.method === "GET" && url.pathname === "/api/events") {

@@ -67,6 +67,16 @@ describe("Bot", () => {
     expect(() => noRisk.killSwitch()).toThrow("Add a Risk agent");
   });
 
+  it("shows which agent takes its turn and the market data of each round", async () => {
+    const seen: (string | null)[] = [];
+    let bot: Bot | undefined;
+    const agents = Object.fromEntries(exampleSpec.agents.map((a) => [a.name, () => (seen.push(bot!.acting), [])]));
+    bot = new Bot({ spec: exampleSpec, agents, journal: join(dir(), "j.jsonl"), everyMs: 0, read });
+    await bot.runRound();
+    expect(seen).toEqual(exampleSpec.agents.map((a) => a.name));
+    expect(bot.snapshot()).toMatchObject({ acting: null, rounds: [{ round: 1, block: 7, mids: { BTC: 100 } }] });
+  });
+
   it("a failed read is shown and the bot can run again", async () => {
     const bot = new Bot({ spec: exampleSpec, agents: demoAgents(exampleSpec), journal: join(dir(), "j.jsonl"), everyMs: 0, read: async () => { throw new Error("Hyperliquid is down"); } });
     await bot.runRound();
@@ -92,6 +102,7 @@ describe("setup", () => {
     writeFileSync(join(d, "skills", "scout-1.md"), "Watch ETH first.");
     const { modes } = await buildAgents({ spec: exampleSpec, dir: d, plugin: join(d, "agents.mjs") });
     expect(modes).toEqual({ "scout-1": "AI · claude-opus-5-5 · skill", "plan-1": "AI · claude-opus-5-5", "exec-1": "Plugin", "risk-1": "AI · claude-opus-5-5" });
+    expect((await buildAgents({ spec: exampleSpec, dir: d, provider: "openrouter" })).modes["plan-1"]).toBe("AI · anthropic/claude-opus-5.5 · OpenRouter");
     writeFileSync(join(d, "bad.mjs"), "export default { ghost: () => [] };");
     await expect(buildAgents({ spec: exampleSpec, dir: d, plugin: join(d, "bad.mjs") })).rejects.toThrow("no agent with that name");
   });
@@ -104,6 +115,8 @@ describe("server", () => {
     try {
       expect((await fetch(`${base}/api/state`)).status).toBe(200);
       expect((await fetch(base)).headers.get("content-type")).toContain("text/html");
+      expect((await fetch(`${base}/fonts/newsreader.woff2`)).headers.get("content-type")).toBe("font/woff2");
+      expect((await fetch(`${base}/fonts/../src/cli.ts`)).status).toBe(404);
       expect(await statusFor(server, "evil.example")).toBe(403); // a page that points its own domain at 127.0.0.1
       expect((await fetch(`${base}/api/pause`, { method: "POST", headers: { origin: "https://evil.example" } })).status).toBe(403);
       expect((await fetch(`${base}/api/pause`, { method: "POST", headers: { origin: base } })).status).toBe(200);

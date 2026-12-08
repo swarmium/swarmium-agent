@@ -14,6 +14,8 @@ export type BotOptions = {
   journal: string;
   /** Time between scheduled rounds. 0 = only when you click Run round. */
   everyMs: number;
+  /** Your own Elysium RPC URL. It goes first, the public RPCs stay as fallback. */
+  rpc?: string;
   read?: (spec: Spec) => Promise<Market>;
   /** An order without an answer is not approved after this time. Default 10 minutes. */
   approvalTimeoutMs?: number;
@@ -21,9 +23,11 @@ export type BotOptions = {
 
 type Pending = { id: string; action: Extract<Action, { kind: "order" }>; at: number; done: (ok: boolean) => void };
 export type Thought = { t: string; round: number; agent: string; text: string };
+/** The market data that one round read. */
+export type RoundRead = Market & { round: number; t: string };
 
-const liveRead = async (spec: Spec): Promise<Market> => {
-  const [m, c] = await Promise.all([readMids(spec.controls.markets), readChain()]);
+const liveRead = async (spec: Spec, rpc?: string): Promise<Market> => {
+  const [m, c] = await Promise.all([readMids(spec.controls.markets), readChain({ rpc })]);
   if (m.missing.length) throw new Error(`Hyperliquid has no price for ${m.missing.join(", ")}. Remove it from the markets.`);
   return { mids: m.mids, block: c.block };
 };
@@ -33,6 +37,9 @@ export class Bot {
   readonly spec: Spec;
   log: Entry[];
   thoughts: Thought[] = [];
+  rounds: RoundRead[] = [];
+  /** The agent that takes its turn now. */
+  acting: string | null = null;
   state: State;
   round: number;
   market: Market | null = null;
@@ -110,7 +117,12 @@ export class Bot {
         rounds: 1,
         journal: this.o.journal,
         approve: (a) => this.ask(a),
-        read: async (s) => ((this.market = await (this.o.read ?? liveRead)(s)), this.changed(), this.market),
+        read: async (s) => {
+          const m = (this.market = await (this.o.read ?? ((x: Spec) => liveRead(x, this.o.rpc)))(s));
+          this.rounds = [...this.rounds.slice(-49), { round: this.round + 1, t: new Date().toISOString(), ...m }];
+          this.changed();
+          return m;
+        },
         log: () => this.step(),
       });
       this.step();
@@ -163,7 +175,15 @@ export class Bot {
   private withKillSwitch(): Record<string, AgentFn> {
     return Object.fromEntries(this.spec.agents.map((a) => {
       const fn = this.o.agents[a.name];
-      return [a.name, ((v) => (!this.kill ? fn(v) : a.role === "Risk" ? [{ kind: "stop" as const, reason: "kill switch" }] : [])) as AgentFn];
+      return [a.name, (async (v) => {
+        this.acting = a.name;
+        this.changed();
+        try {
+          return !this.kill ? await fn(v) : a.role === "Risk" ? [{ kind: "stop" as const, reason: "kill switch" }] : [];
+        } finally {
+          this.acting = null;
+        }
+      }) as AgentFn];
     }));
   }
 
@@ -206,6 +226,8 @@ export class Bot {
       pending: [...this.pending.values()].map(({ id, action, at }) => ({ id, action, at })),
       log: this.log.slice(-200),
       thoughts: this.thoughts,
+      rounds: this.rounds,
+      acting: this.acting,
     };
   }
 }

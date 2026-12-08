@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 
 import { assertSpec } from "swarmium-spec";
 
-import { DEFAULT_MODEL } from "./agent.js";
+import { DEFAULT_MODEL, OPENROUTER } from "./agent.js";
 import { Bot } from "./bot.js";
 import { VERSION } from "./index.js";
 import { serve } from "./server.js";
@@ -17,13 +17,15 @@ const HELP = `swarmium-agent ${VERSION}: run an AI agent swarm on this machine a
   --every TIME     Time between rounds: 30s, 5m, 1h. 0 = only when you click Run round. Default 5m.
   --start          Start the schedule when swarmium-agent starts (for a service). Without it, click Start in the browser.
   --journal FILE   JSONL journal. swarmium-agent continues from it after a restart. Default swarm.jsonl.
-  --model ID       Claude model for the AI agents. Default ${DEFAULT_MODEL}.
+  --model ID       Model for the AI agents. Default ${DEFAULT_MODEL}, or ${OPENROUTER.model} with OpenRouter.
   --demo           Use the example agents instead of Claude. No credentials needed.
   --plugin FILE    JS module that exports agent name -> function. Those agents replace the built-in ones.
   --port N         Default 3310.
   --host HOST      Default 127.0.0.1. Another host lets other machines control swarmium-agent.
 
 AI agents need Claude credentials: run "ant auth login" or set ANTHROPIC_API_KEY.
+To use OpenRouter, set OPENROUTER_API_KEY. Then --model takes an OpenRouter model id.
+Set ELYSIUM_RPC_URL to read Elysium through your own RPC first. The public RPCs stay as fallback.
 Put extra instructions for an agent in skills/<agent name>.md next to the spec.
 Orders run in dry run: swarmium-agent records them and never sends them.`;
 
@@ -54,13 +56,17 @@ async function main() {
     throw new Error(`Cannot read ${positionals[0]}: ${e instanceof Error ? e.message : String(e)}`);
   }
   const spec = assertSpec(JSON.parse(text));
+  const provider = process.env.OPENROUTER_API_KEY ? "openrouter" : "anthropic";
+  const model = v.model ?? (provider === "openrouter" ? OPENROUTER.model : DEFAULT_MODEL);
+  const rpc = process.env.ELYSIUM_RPC_URL || undefined; // holds a key: never print it
   let bot: Bot | undefined;
-  const { agents, modes } = await buildAgents({ spec, dir: specDir(positionals[0]), demo: v.demo, model: v.model, plugin: v.plugin, onText: (a, t) => bot?.think(a, t) });
-  bot = new Bot({ spec, agents, modes, journal: v.journal ?? "swarm.jsonl", everyMs });
+  const { agents, modes } = await buildAgents({ spec, dir: specDir(positionals[0]), demo: v.demo, model, provider, plugin: v.plugin, onText: (a, t) => bot?.think(a, t) });
+  bot = new Bot({ spec, agents, modes, journal: v.journal ?? "swarm.jsonl", everyMs, rpc });
 
   const server = await serve(bot, { host, port });
   const at = server.address() as { port: number };
-  process.stdout.write(`swarmium-agent ${VERSION}: ${spec.name}, ${spec.agents.length} agents, ${v.demo ? "example agents" : `AI agents on ${v.model ?? DEFAULT_MODEL}`}.\n`);
+  process.stdout.write(`swarmium-agent ${VERSION}: ${spec.name}, ${spec.agents.length} agents, ${v.demo ? "example agents" : `AI agents on ${model} through ${provider === "openrouter" ? "OpenRouter" : "the Claude API"}`}.\n`);
+  process.stdout.write(`Elysium reads: ${rpc ? "your RPC first, public RPCs as fallback" : "public RPCs"}.\n`);
   if (bot.round) process.stdout.write(`Continue from ${v.journal ?? "swarm.jsonl"}: last round ${bot.round}.\n`);
   process.stdout.write(`Open http://${host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host}:${at.port}\n`);
   if (host !== "127.0.0.1" && host !== "localhost" && host !== "::1") process.stdout.write("Caution: other machines can open swarmium-agent and control it. swarmium-agent has no login.\n");

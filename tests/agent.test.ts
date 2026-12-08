@@ -1,6 +1,6 @@
 // Offline: a fake create stands in for the Messages API.
 import { exampleSpec } from "swarmium-spec";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { aiAgent, toolsFor, type Create } from "../src/agent.js";
 
@@ -46,6 +46,21 @@ describe("aiAgent", () => {
 
     await aiAgent({ spec: exampleSpec, name: "scout-1", role: "Scout", model: "claude-haiku-5-5", create })(view);
     expect(body.fallbacks).toBeUndefined();
+  });
+
+  it("uses an OpenRouter model id and no Anthropic fallback with OpenRouter, and needs OPENROUTER_API_KEY", async () => {
+    let body: Record<string, unknown> = {};
+    const create = (async (b: Record<string, unknown>) => ((body = b), { content: [], stop_reason: "end_turn" })) as unknown as Create;
+    await aiAgent({ spec: exampleSpec, name: "plan-1", role: "Planner", provider: "openrouter", create })(view);
+    expect(body.model).toBe("anthropic/claude-opus-5.5");
+    expect(body.betas).toBeUndefined();
+
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    try {
+      await expect(aiAgent({ spec: exampleSpec, name: "plan-1", role: "Planner", provider: "openrouter" })(view)).rejects.toThrow("Set OPENROUTER_API_KEY");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("no tool call = no action; a refusal is an error", async () => {

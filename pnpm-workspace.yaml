@@ -1,0 +1,7 @@
+packages: []
+
+allowBuilds:
+  esbuild: true
+
+# swarmium-runner gets swarmium-spec from its SDK tarball URL. Both are our own tarballs at dapp.swarmium.io/sdk.
+blockExoticSubdeps: false

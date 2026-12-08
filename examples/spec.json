@@ -1,0 +1,34 @@
+{
+  "version": 0,
+  "name": "basis-desk",
+  "chainId": 99901,
+  "owner": null,
+  "agents": [
+    {
+      "name": "scout-1",
+      "role": "Scout"
+    },
+    {
+      "name": "plan-1",
+      "role": "Planner"
+    },
+    {
+      "name": "exec-1",
+      "role": "Executor"
+    },
+    {
+      "name": "risk-1",
+      "role": "Risk"
+    }
+  ],
+  "controls": {
+    "markets": [
+      "BTC",
+      "ETH"
+    ],
+    "maxPositionUsd": 5000,
+    "dailyLossUsd": 500,
+    "approval": true,
+    "killSwitch": true
+  }
+}

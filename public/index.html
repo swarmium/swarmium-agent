@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Swarmium agent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-44%20-44%2088%2088%22%3E%3Cpath%20fill%3D%22%231D4ED8%22%20d%3D%22M1.420%20-14.542%20A2.400%202.400%200%200%201%20-1.420%20-14.542%20L-11.619%20-22.026%20A0.600%200.600%200%200%201%20-11.784%20-22.210%20L-15.003%20-27.786%20A6.436%206.436%200%200%201%20-12.647%20-36.577%20L-8.000%20-39.260%20A16.000%2016.000%200%200%201%208.000%20-39.260%20L12.647%20-36.577%20A6.436%206.436%200%200%201%2015.003%20-27.786%20L11.784%20-22.210%20A0.600%200.600%200%200%201%2011.619%20-22.026%20Z%20M13.304%20-6.041%20A2.400%202.400%200%200%201%2011.884%20-8.501%20L13.266%20-21.075%20A0.600%200.600%200%200%201%2013.342%20-21.310%20L16.562%20-26.886%20A6.436%206.436%200%200%201%2025.353%20-29.241%20L30.000%20-26.558%20A16.000%2016.000%200%200%201%2038.000%20-12.702%20L38.000%20-7.336%20A6.436%206.436%200%200%201%2031.564%20-0.900%20L25.126%20-0.900%20A0.600%200.600%200%200%201%2024.885%20-0.951%20Z%20M11.884%208.501%20A2.400%202.400%200%200%201%2013.304%206.041%20L24.885%200.951%20A0.600%200.600%200%200%201%2025.126%200.900%20L31.564%200.900%20A6.436%206.436%200%200%201%2038.000%207.336%20L38.000%2012.702%20A16.000%2016.000%200%200%201%2030.000%2026.558%20L25.353%2029.241%20A6.436%206.436%200%200%201%2016.562%2026.886%20L13.342%2021.310%20A0.600%200.600%200%200%201%2013.266%2021.075%20Z%20M-1.420%2014.542%20A2.400%202.400%200%200%201%201.420%2014.542%20L11.619%2022.026%20A0.600%200.600%200%200%201%2011.784%2022.210%20L15.003%2027.786%20A6.436%206.436%200%200%201%2012.647%2036.577%20L8.000%2039.260%20A16.000%2016.000%200%200%201%20-8.000%2039.260%20L-12.647%2036.577%20A6.436%206.436%200%200%201%20-15.003%2027.786%20L-11.784%2022.210%20A0.600%200.600%200%200%201%20-11.619%2022.026%20Z%20M-13.304%206.041%20A2.400%202.400%200%200%201%20-11.884%208.501%20L-13.266%2021.075%20A0.600%200.600%200%200%201%20-13.342%2021.310%20L-16.562%2026.886%20A6.436%206.436%200%200%201%20-25.353%2029.241%20L-30.000%2026.558%20A16.000%2016.000%200%200%201%20-38.000%2012.702%20L-38.000%207.336%20A6.436%206.436%200%200%201%20-31.564%200.900%20L-25.126%200.900%20A0.600%200.600%200%200%201%20-24.885%200.951%20Z%20M-11.884%20-8.501%20A2.400%202.400%200%200%201%20-13.304%20-6.041%20L-24.885%20-0.951%20A0.600%200.600%200%200%201%20-25.126%20-0.900%20L-31.564%20-0.900%20A6.436%206.436%200%200%201%20-38.000%20-7.336%20L-38.000%20-12.702%20A16.000%2016.000%200%200%201%20-30.000%20-26.558%20L-25.353%20-29.241%20A6.436%206.436%200%200%201%20-16.562%20-26.886%20L-13.342%20-21.310%20A0.600%200.600%200%200%201%20-13.266%20-21.075%20Z%22/%3E%3C/svg%3E" />
+<style>
+  :root { --paper:#fff; --paper-2:#f3f4f6; --ink:#242424; --ink-2:#6a6e78; --ink-3:#9a9ea8; --rule:#e5e7eb; --accent:#1D4ED8; --wip:#b45309; --bad:#c2410c;
+    --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper-2); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .mono { font-family: var(--mono); }
+  header { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px; }
+  header b { font-size: 17px; letter-spacing: -.01em; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font: 12px var(--mono); color: var(--ink-2); }
+  .dot { width: 6px; height: 6px; border-radius: 9px; background: var(--ink-3); }
+  .grid { display: grid; gap: 8px; padding: 0 8px 8px; }
+  @media (min-width: 1200px) { .grid { grid-template-columns: minmax(0,1fr) 320px 340px; grid-template-rows: auto minmax(0,1fr); height: calc(100vh - 48px); } .bar { grid-column: 1 / 4; } }
+  .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; }
+  .panel h2 { margin: 0; padding: 10px 14px; font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; }
+  .panel h2 span:first-child { white-space: nowrap; }
+  .scroll { overflow: auto; min-height: 220px; flex: 1; }
+  .bar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 16px; }
+  @media (max-width: 1199px) { .actions { margin-left: 0; width: 100%; } }
+  .stat small { display: block; font-size: 11px; color: var(--ink-3); }
+  .stat span { font: 14px var(--mono); white-space: nowrap; }
+  .name { font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .actions { margin-left: auto; display: flex; gap: 8px; }
+  button { font: inherit; font-size: 13px; height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--ink-3); }
+  button:disabled { opacity: .45; cursor: default; }
+  .dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .danger { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { position: sticky; top: 0; background: var(--paper); text-align: left; font-weight: 400; font-size: 11px; color: var(--ink-3); padding: 8px 14px; border-bottom: 1px solid var(--rule); }
+  td { padding: 6px 14px; vertical-align: top; }
+  tr:hover td { background: #f9fafb; }
+  .row { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+  .row:last-child { border-bottom: 0; }
+  .muted { color: var(--ink-3); }
+  .ok { color: var(--accent); } .wip { color: var(--wip); } .bad { color: var(--bad); }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 5px; background: var(--paper-2); color: var(--ink-2); font-size: 11.5px; }
+  .empty { padding: 40px 20px; text-align: center; color: var(--ink-3); }
+  .err { padding: 8px 14px; background: #fff4ed; color: var(--bad); font-size: 13px; border-bottom: 1px solid var(--rule); }
+  .stack { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .stack > .panel { flex: 1; }
+  pre { margin: 0; padding: 12px 14px; font: 11.5px/1.5 var(--mono); color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="20" height="20" viewBox="-44 -44 88 88" aria-hidden="true"><path fill="#1D4ED8" d="M1.420 -14.542 A2.400 2.400 0 0 1 -1.420 -14.542 L-11.619 -22.026 A0.600 0.600 0 0 1 -11.784 -22.210 L-15.003 -27.786 A6.436 6.436 0 0 1 -12.647 -36.577 L-8.000 -39.260 A16.000 16.000 0 0 1 8.000 -39.260 L12.647 -36.577 A6.436 6.436 0 0 1 15.003 -27.786 L11.784 -22.210 A0.600 0.600 0 0 1 11.619 -22.026 Z M13.304 -6.041 A2.400 2.400 0 0 1 11.884 -8.501 L13.266 -21.075 A0.600 0.600 0 0 1 13.342 -21.310 L16.562 -26.886 A6.436 6.436 0 0 1 25.353 -29.241 L30.000 -26.558 A16.000 16.000 0 0 1 38.000 -12.702 L38.000 -7.336 A6.436 6.436 0 0 1 31.564 -0.900 L25.126 -0.900 A0.600 0.600 0 0 1 24.885 -0.951 Z M11.884 8.501 A2.400 2.400 0 0 1 13.304 6.041 L24.885 0.951 A0.600 0.600 0 0 1 25.126 0.900 L31.564 0.900 A6.436 6.436 0 0 1 38.000 7.336 L38.000 12.702 A16.000 16.000 0 0 1 30.000 26.558 L25.353 29.241 A6.436 6.436 0 0 1 16.562 26.886 L13.342 21.310 A0.600 0.600 0 0 1 13.266 21.075 Z M-1.420 14.542 A2.400 2.400 0 0 1 1.420 14.542 L11.619 22.026 A0.600 0.600 0 0 1 11.784 22.210 L15.003 27.786 A6.436 6.436 0 0 1 12.647 36.577 L8.000 39.260 A16.000 16.000 0 0 1 -8.000 39.260 L-12.647 36.577 A6.436 6.436 0 0 1 -15.003 27.786 L-11.784 22.210 A0.600 0.600 0 0 1 -11.619 22.026 Z M-13.304 6.041 A2.400 2.400 0 0 1 -11.884 8.501 L-13.266 21.075 A0.600 0.600 0 0 1 -13.342 21.310 L-16.562 26.886 A6.436 6.436 0 0 1 -25.353 29.241 L-30.000 26.558 A16.000 16.000 0 0 1 -38.000 12.702 L-38.000 7.336 A6.436 6.436 0 0 1 -31.564 0.900 L-25.126 0.900 A0.600 0.600 0 0 1 -24.885 0.951 Z M-11.884 -8.501 A2.400 2.400 0 0 1 -13.304 -6.041 L-24.885 -0.951 A0.600 0.600 0 0 1 -25.126 -0.900 L-31.564 -0.900 A6.436 6.436 0 0 1 -38.000 -7.336 L-38.000 -12.702 A16.000 16.000 0 0 1 -30.000 -26.558 L-25.353 -29.241 A6.436 6.436 0 0 1 -16.562 -26.886 L-13.342 -21.310 A0.600 0.600 0 0 1 -13.266 -21.075 Z"/></svg>
+  <b>Swarmium agent</b>
+  <span class="pill" style="margin-left:auto"><span class="dot" id="live-dot"></span><span id="live">Connecting</span></span>
+</header>
+<main class="grid">
+  <section class="panel bar">
+    <div><small class="muted" style="font-size:11px">Swarm</small><div class="name" id="name">…</div></div>
+    <div class="stat"><small>Status</small><span id="status">…</span></div>
+    <div class="stat"><small>Round</small><span id="round">–</span></div>
+    <div class="stat"><small>Next round</small><span id="next">–</span></div>
+    <div class="stat"><small>Elysium block</small><span id="block">–</span></div>
+    <div id="mids" style="display:flex;gap:20px"></div>
+    <div class="actions">
+      <button id="sched" class="dark">Start</button>
+      <button id="run">Run round</button>
+      <button id="kill" class="danger">Kill switch</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>Run log</span><span class="muted">Each action and the decision of the controls engine</span></h2>
+    <div id="error"></div>
+    <div class="scroll" id="log-box">
+      <table><thead><tr><th>Round</th><th>Agent</th><th>Action</th><th>Controls engine</th></tr></thead><tbody id="log"></tbody></table>
+      <div class="empty" id="log-empty">Click Run round or Start. Each order runs in dry run.</div>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="panel" style="flex:0 0 auto;max-height:45%">
+      <h2><span>Approvals</span><span class="muted" id="pending-n">0</span></h2>
+      <div class="scroll" style="min-height:0" id="pending"></div>
+    </section>
+    <section class="panel">
+      <h2><span>Agents</span><span class="muted">Mode and last action</span></h2>
+      <div class="scroll" id="agents"></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <h2><span>Agent notes</span><span class="muted">What the AI agents say</span></h2>
+      <div class="scroll" id="thoughts"></div>
+    </section>
+    <section class="panel">
+      <h2><span>Shared state</span><span class="muted">Dry run</span></h2>
+      <div class="scroll"><pre id="state"></pre></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: n < 10 ? 4 : 2 });
+const say = (a) => a.kind === "order" ? `${a.side} ${a.sizeUsd} USD ${a.market}` : a.kind === "note" ? `note ${a.key}` : `stop${a.reason ? ` (${a.reason})` : ""}`;
+const verdict = (e) => "error" in e ? ["Error", "bad"] : e.applied ? [e.action.kind === "order" ? "Allowed. Dry run, not sent." : "Allowed", "ok"] : e.decision.verdict === "approve" ? ["Not approved", "wip"] : ["Blocked", "bad"];
+let s = null;
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  if (!r.ok) alert((await r.json().catch(() => ({}))).error ?? "swarmium-agent did not accept the request.");
+}
+$("run").onclick = () => post("/api/run");
+$("sched").onclick = () => post(s.scheduled ? "/api/pause" : "/api/start");
+$("kill").onclick = () => confirm("Stop the swarm? A Risk agent sends the stop. After a stop, the swarm needs a new journal to run again.") && post("/api/kill");
+$("pending").onclick = (ev) => { const b = ev.target.closest("button[data-id]"); if (b) post("/api/approve", { id: b.dataset.id, ok: b.dataset.ok === "1" }); };
+
+function render() {
+  const st = s.state, hasRisk = s.spec.agents.some((a) => a.role === "Risk");
+  const status = s.busy ? ["Running a round", "ok"] : st.stopped ? ["Stopped", "bad"] : s.scheduled ? ["Scheduled", "ok"] : ["Paused", ""];
+  $("name").textContent = s.spec.name;
+  $("status").textContent = status[0]; $("status").className = status[1];
+  $("round").textContent = (s.busy ? s.round + 1 : s.round) || "–";
+  $("block").textContent = s.market ? fmt(s.market.block) : "–";
+  $("mids").innerHTML = s.spec.controls.markets.map((m) => `<div class="stat"><small>${esc(m)}</small><span class="ok">${s.market?.mids[m] ? fmt(s.market.mids[m]) : "–"}</span></div>`).join("");
+  $("sched").textContent = s.scheduled ? "Pause" : "Start";
+  $("sched").disabled = !s.everyMs || st.stopped;
+  $("sched").title = s.everyMs ? `One round each ${Math.round(s.everyMs / 1000)} s` : "Start the bot with --every to use a schedule";
+  $("run").disabled = s.busy || st.stopped;
+  $("kill").disabled = !hasRisk || st.stopped;
+  $("kill").title = hasRisk ? "A Risk agent stops the swarm" : "Add a Risk agent to use the kill switch";
+  $("error").innerHTML = s.error ? `<div class="err">${esc(s.error)}</div>` : "";
+
+  const atEnd = $("log-box").scrollHeight - $("log-box").scrollTop - $("log-box").clientHeight < 40;
+  $("log").innerHTML = s.log.map((e) => { const [t, c] = verdict(e); return `<tr><td class="mono muted">${e.round}</td><td class="mono">${esc(e.agent)}</td><td class="mono" style="color:var(--ink-2)">${"action" in e ? esc(say(e.action)) : "error"}</td><td><span class="${c}" style="font-weight:500">${t}</span>${("action" in e ? e.decision.reasons : [e.error]).map((r) => `<div class="muted">${esc(r)}</div>`).join("")}</td></tr>`; }).join("");
+  $("log-empty").style.display = s.log.length ? "none" : "";
+  if (atEnd) $("log-box").scrollTop = $("log-box").scrollHeight;
+
+  $("pending-n").textContent = s.pending.length;
+  $("pending").innerHTML = s.pending.length ? s.pending.map((p) => `<div class="row"><div><span class="mono">${esc(p.action.agent)}</span> wants to <b>${esc(say(p.action))}</b>.</div><div class="muted" style="font-size:12px;margin:2px 0 8px">Dry run: the bot records the order and does not send it.</div><div style="display:flex;gap:8px"><button class="dark" data-id="${p.id}" data-ok="1">Approve</button><button data-id="${p.id}" data-ok="0">Do not approve</button></div></div>`).join("") : `<div class="empty" style="padding:18px">No order waits for your approval.</div>`;
+
+  const last = (n) => [...s.log].reverse().find((e) => e.agent === n);
+  $("agents").innerHTML = s.spec.agents.map((a) => { const e = last(a.name), v = e && verdict(e); return `<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><span class="mono">${esc(a.name)}</span><span class="tag">${esc(a.role)}</span></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:2px"><span class="muted">${esc(s.modes[a.name] ?? "")}</span>${e ? `<span class="${v[1]}">${"action" in e ? esc(say(e.action)) : "error"}</span>` : `<span class="muted">No action</span>`}</div></div>`; }).join("");
+
+  $("thoughts").innerHTML = s.thoughts.length ? [...s.thoughts].reverse().map((t) => `<div class="row"><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mono">${esc(t.agent)}</span><span class="muted">round ${t.round}</span></div><div style="margin-top:2px">${esc(t.text)}</div></div>`).join("") : `<div class="empty">AI agents write here when they act. Example agents do not write.</div>`;
+  $("state").textContent = JSON.stringify({ positions: st.positions, lossTodayUsd: st.lossTodayUsd, stopped: st.stopped, notes: st.notes }, null, 2);
+}
+
+setInterval(() => {
+  if (!s) return;
+  const left = s.nextAt ? Math.max(0, Math.round((s.nextAt - Date.now()) / 1000)) : null;
+  $("next").textContent = s.busy ? "now" : left === null ? "–" : left >= 60 ? `${Math.floor(left / 60)} min ${left % 60} s` : `${left} s`;
+}, 500);
+
+const es = new EventSource("/api/events");
+es.onmessage = (ev) => { s = JSON.parse(ev.data); render(); };
+es.onopen = () => { $("live").textContent = "Connected"; $("live-dot").style.background = "var(--accent)"; };
+es.onerror = () => { $("live").textContent = "No connection to the bot"; $("live-dot").style.background = "var(--bad)"; };
+</script>
+</body>
+</html>

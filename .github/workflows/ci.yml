@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  live:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: One round with live prices and the example agents
+        run: |
+          node dist/cli.js examples/spec.json --demo --every 0 --journal run.jsonl &
+          for i in $(seq 20); do curl -sf http://127.0.0.1:3310/api/state >/dev/null && break; sleep 0.5; done
+          curl -sf -X POST http://127.0.0.1:3310/api/run
+          for i in $(seq 40); do curl -s http://127.0.0.1:3310/api/state | grep -q '"pending":\[{' && break; sleep 0.5; done
+          ID=$(curl -s http://127.0.0.1:3310/api/state | node -pe 'JSON.parse(require("fs").readFileSync(0)).pending[0].id')
+          curl -sf -X POST http://127.0.0.1:3310/api/approve -H 'content-type: application/json' -d "{\"id\":\"$ID\",\"ok\":true}"
+          for i in $(seq 40); do curl -s http://127.0.0.1:3310/api/state | grep -q '"round":1,' && break; sleep 0.5; done
+          curl -s http://127.0.0.1:3310/api/state | grep -q '"BTC":500'

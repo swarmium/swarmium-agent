@@ -1,0 +1,55 @@
+{
+  "name": "swarmium-agent",
+  "version": "0.1.0",
+  "description": "Run an AI agent swarm on your own machine and control it from the browser: Claude agents per role, a round on a schedule, swarmium-spec controls on each action, approvals, a kill switch and a JSONL journal. Orders run in dry run.",
+  "license": "Apache-2.0",
+  "author": "Swarmium",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "swarmium-agent": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "public",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepare": "tsup"
+  },
+  "keywords": [
+    "swarmium",
+    "ai-agents",
+    "agent-swarm",
+    "multi-agent",
+    "claude",
+    "elysium",
+    "hyperliquid",
+    "self-hosted"
+  ],
+  "packageManager": "pnpm@12.16.1",
+  "devDependencies": {
+    "@types/node": "26.1.1",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "swarmium-runner": "https://dapp.swarmium.io/sdk/swarmium-runner-0.1.0.tgz",
+    "swarmium-spec": "https://dapp.swarmium.io/sdk/swarmium-spec-0.1.0.tgz"
+  }
+}
